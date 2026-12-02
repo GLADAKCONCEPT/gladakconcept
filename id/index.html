@@ -1488,11 +1488,14 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
     FOOT.forEach(function(f,n){ line([[f[0],f[1]+.004],[f[0],f[1]+.022]],'post',3.7+n*.05,.3); });
     // frame the drawing: the house sits in the centre with space around it, then grows into the full photograph
     var bx=[pt([.150,.017]),pt([.868,.93])], cxh=(bx[0][0]+bx[1][0])/2, cyh=(bx[0][1]+bx[1][1])/2;
-    M.fit=Math.min(.86,(W<H?.64:.76)*W/(bx[1][0]-bx[0][0]),.5*H/(bx[1][1]-bx[0][1]));
-    // painting and logo are centred together as one composition
-    var hh=(bx[1][1]-bx[0][1])*M.fit, LH=lock.offsetHeight||200, gap=Math.max(28,H*.06), top0=Math.max(H*.07,(H-(hh+gap+LH))*.5);
+    // painting, logo and scroll cue are laid out together inside the visible screen (address bar included), so nothing overlaps
+    var Hv=Math.min(H,innerHeight), LH=lock.offsetHeight||200, CQ=(cue.offsetHeight||40)+22, gap=Math.max(22,Hv*.05), bh=bx[1][1]-bx[0][1];
+    M.fit=Math.max(.12,Math.min(.86,(W<H?.64:.76)*W/(bx[1][0]-bx[0][0]),.5*Hv/bh,(Hv*.94-LH-gap-CQ)/bh));
+    var hh=bh*M.fit, top0=Math.max(Hv*.04,(Hv-CQ-(hh+gap+LH))*.5), lt=top0+hh+gap;
     M.tx=W/2-cxh; M.ty=top0+hh/2-cyh;
-    lock.style.setProperty('top',(top0+hh+gap).toFixed(0)+'px','important'); lock.style.setProperty('bottom','auto','important');
+    lock.style.setProperty('top',lt.toFixed(0)+'px','important'); lock.style.setProperty('bottom','auto','important');
+    var ct=Math.max(lt+LH+14, Math.min(Hv-CQ+6, lt+LH+(Hv-lt-LH-CQ+22)*.5));
+    cue.style.setProperty('top',ct.toFixed(0)+'px','important'); cue.style.setProperty('bottom','auto','important');
     scene.style.transformOrigin=cxh.toFixed(0)+'px '+cyh.toFixed(0)+'px';
   }
 
@@ -1567,7 +1570,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
     fadeEl.style.opacity=0;
     requestAnimationFrame(frame);
   }
-  layout(); addEventListener('resize',layout); photo.onload=function(){}; requestAnimationFrame(frame);
+  layout(); addEventListener('resize',layout); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout); lock.querySelector('img')&&lock.querySelector('img').addEventListener('load',layout); photo.onload=function(){}; requestAnimationFrame(frame);
 })();
 </script>
 </body>
